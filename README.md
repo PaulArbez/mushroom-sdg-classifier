@@ -68,11 +68,11 @@ Key options:
 | Flag | Default | Description |
 |------|---------|-------------|
 | `--data-dir` | required | Root of the mushroom1 dataset |
-| `--n-classes` | 30 | Number of top species to keep |
-| `--train-samples` | 50 | Max training images per class |
-| `--val-samples` | 20 | Max validation images per class |
+| `--n-classes` | 50 | Number of top species to keep |
+| `--train-samples` | 100 | Max training images per class |
+| `--val-samples` | 30 | Max validation images per class |
 | `--epochs-head` | 5 | Phase 1 epochs (head only) |
-| `--epochs-ft` | 5 | Phase 2 epochs (fine-tuning) |
+| `--epochs-ft` | 10 | Phase 2 epochs (fine-tuning) |
 | `--output-dir` | outputs/ | Where to save model & plots |
 
 ### 5. Outputs

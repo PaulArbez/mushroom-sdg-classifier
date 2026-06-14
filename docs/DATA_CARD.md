@@ -32,7 +32,7 @@ Only species present in the training split are kept in validation to avoid label
 
 | Step | Training | Validation |
 |------|----------|------------|
-| Resize | 224×224 | 224×224 |
+| Resize | 300×300 (EfficientNet-B3 native resolution) | 300×300 |
 | Random horizontal flip | ✓ | — |
 | Random rotation ±15° | ✓ | — |
 | Colour jitter (brightness/contrast ±0.2) | ✓ | — |
@@ -41,7 +41,7 @@ Only species present in the training split are kept in validation to avoid label
 ## Limitations & Biases
 
 - Images were collected from internet sources; lighting and background conditions vary widely.
-- The 30-species subset under-represents rare and visually similar species.
+- The 50-species subset under-represents rare and visually similar species.
 - Geographic and seasonal diversity of the original collection is unknown.
 - **No toxicity labels** are provided. Do not use model predictions alone to determine edibility.
 

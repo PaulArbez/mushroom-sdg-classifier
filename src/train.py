@@ -33,7 +33,7 @@ def parse_args():
     p.add_argument("--train-samples", type=int, default=50)
     p.add_argument("--val-samples", type=int, default=20)
     p.add_argument("--epochs-head", type=int, default=5)
-    p.add_argument("--epochs-ft", type=int, default=5)
+    p.add_argument("--epochs-ft", type=int, default=10)
     p.add_argument("--batch-size", type=int, default=32)
     p.add_argument("--output-dir", default="outputs")
     return p.parse_args()
@@ -62,7 +62,7 @@ class MushroomDataset(Dataset):
 
 def get_transforms():
     train_tf = transforms.Compose([
-        transforms.Resize((224, 224)),
+        transforms.Resize((300, 300)),
         transforms.RandomHorizontalFlip(),
         transforms.RandomRotation(15),
         transforms.ColorJitter(brightness=0.2, contrast=0.2),
@@ -70,7 +70,7 @@ def get_transforms():
         transforms.Normalize([0.485, 0.456, 0.406], [0.229, 0.224, 0.225]),
     ])
     val_tf = transforms.Compose([
-        transforms.Resize((224, 224)),
+        transforms.Resize((300, 300)),
         transforms.ToTensor(),
         transforms.Normalize([0.485, 0.456, 0.406], [0.229, 0.224, 0.225]),
     ])
@@ -194,14 +194,16 @@ def main():
 
     # ── Phase 1: head only ────────────────────────────────────────────────────
     optimizer = torch.optim.Adam(model.classifier.parameters(), lr=1e-3)
+    scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=args.epochs_head)
     print("\n── Phase 1: head only ──")
     for epoch in range(args.epochs_head):
         tl, ta = run_epoch(model, train_loader, criterion, optimizer, device, train=True)
         vl, va = run_epoch(model, val_loader,   criterion, optimizer, device, train=False)
+        scheduler.step()
         history["train_loss"].append(tl); history["val_loss"].append(vl)
         history["train_acc"].append(ta);  history["val_acc"].append(va)
         print(f"  Epoch {epoch+1}/{args.epochs_head} | "
-              f"Train {ta:.3f} | Val {va:.3f}")
+              f"Train {ta:.3f} | Val {va:.3f} | LR {scheduler.get_last_lr()[0]:.2e}")
 
     # ── Phase 2: fine-tuning ──────────────────────────────────────────────────
     for param in model.features[-3:].parameters():
@@ -209,14 +211,16 @@ def main():
     optimizer = torch.optim.Adam(
         filter(lambda p: p.requires_grad, model.parameters()), lr=1e-4
     )
+    scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=args.epochs_ft)
     print("\n── Phase 2: fine-tuning ──")
     for epoch in range(args.epochs_ft):
         tl, ta = run_epoch(model, train_loader, criterion, optimizer, device, train=True)
         vl, va = run_epoch(model, val_loader,   criterion, optimizer, device, train=False)
+        scheduler.step()
         history["train_loss"].append(tl); history["val_loss"].append(vl)
         history["train_acc"].append(ta);  history["val_acc"].append(va)
         print(f"  FT Epoch {epoch+1}/{args.epochs_ft} | "
-              f"Train {ta:.3f} | Val {va:.3f}")
+              f"Train {ta:.3f} | Val {va:.3f} | LR {scheduler.get_last_lr()[0]:.2e}")
 
     # ── Save artefacts ────────────────────────────────────────────────────────
     torch.save(model.state_dict(), os.path.join(args.output_dir, "mushroom_efficientnet_b3.pth"))

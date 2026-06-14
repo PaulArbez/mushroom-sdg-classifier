@@ -7,8 +7,8 @@
 | **Architecture** | EfficientNet-B3 (pretrained on ImageNet) |
 | **Framework** | PyTorch 2.x |
 | **Task** | 50-class mushroom species image classification |
-| **Input** | RGB image, 224×224 px, normalized with ImageNet statistics |
-| **Output** | Softmax probability distribution over 30 species |
+| **Input** | RGB image, 300×300 px, normalized with ImageNet statistics |
+| **Output** | Softmax probability distribution over 50 species |
 | **Final validation accuracy** | **86%** (1,500-sample val set) |
 | **Macro F1-score** | 0.86 |
 
@@ -60,7 +60,7 @@ EfficientNet-B3 backbone (frozen / partially unfrozen)
 | Hericium coralloides | 0.95 |
 | Rhytisma acerinum | 0.97 |
 | Trametes gibbosa | 0.72 |
-| Daedaleopsis confragosa | improved from v2 |
+| Daedaleopsis confragosa | 0.62 (was 0.49 in v2) |
 
 ### Known confusions
 
@@ -85,7 +85,7 @@ EfficientNet-B3 backbone (frozen / partially unfrozen)
 2. **Top-3 predictions**: display the three most likely species with their probabilities instead of a single answer, consistent with best practices from *Fungi Recognition: A Practical Use Case* (Sulc & Matas, 2019).
 3. **Disclaimer**: the application must include a visible notice that AI-assisted identification does not replace expert mycological validation, especially before consumption.
 4. **Model robustness**: the model has not been adversarially tested. It may be susceptible to distribution shift (unusual lighting, partial views, immature specimens).
-5. **Scope limitation**: trained on 30 species; it will silently force any input into one of those 30 classes. Images of out-of-scope species will be misclassified with high confidence.
+5. **Scope limitation**: trained on 50 species; it will silently force any input into one of those 50 classes. Images of out-of-scope species will be misclassified with high confidence.
 
 ## Limitations
 
