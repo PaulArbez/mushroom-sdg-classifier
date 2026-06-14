@@ -2,7 +2,7 @@
 
 **SDG 3 - Good Health & Well-being | SDG 15 - Life on Land**
 
-An image classifier that identifies mushroom species from photos using transfer learning (EfficientNet-B3). Achieves **80% validation accuracy** on 50 species in ~15 minutes on a T4 GPU.
+An image classifier that identifies mushroom species from photos using transfer learning (EfficientNet-B3). Achieves **86% validation accuracy** on 50 species after iterative improvements.
 
 **Team:** Paul Arbez (114012021) · Baptiste Caulier (114012019) · 呂維洋 (111370218)
 
@@ -109,12 +109,17 @@ mushroom-sdg-classifier/
 
 ## Results
 
-| Phase | Epochs | Val Accuracy |
-|-------|--------|-------------|
-| Head only | 1–5 | 52% → 62.1% |
-| Fine-tuning | 6–10 | 73.3% → **80.1%** |
+Three versions were trained iteratively. Each introduced targeted changes based on the previous run:
 
-Macro F1: **0.80** across 50 species (1,500-image validation set).
+| Version | Key changes | Val Accuracy |
+|---------|-------------|-------------|
+| v1 — initial | 30 classes, 50 img/class, 224×224, 5+5 epochs | 83% |
+| v2 — more data | 50 classes, 100 img/class | 80% |
+| **v3 — current** | 300×300 input, cosine LR, 10 FT epochs | **86%** |
+
+The drop from v1 to v2 is expected — the task became harder (50 vs 30 species). The v3 improvements recovered and exceeded the original score on a significantly harder problem.
+
+**Current model (v3):** Macro F1 **0.86** across 50 species, 1,500-image validation set.
 
 ---
 

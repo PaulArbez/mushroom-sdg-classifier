@@ -9,61 +9,64 @@
 | **Task** | 50-class mushroom species image classification |
 | **Input** | RGB image, 224×224 px, normalized with ImageNet statistics |
 | **Output** | Softmax probability distribution over 30 species |
-| **Final validation accuracy** | **80%** (1,500-sample val set) |
-| **Macro F1-score** | 0.80 |
+| **Final validation accuracy** | **86%** (1,500-sample val set) |
+| **Macro F1-score** | 0.86 |
 
-## Training
+## Experiment History
+
+Three successive versions were trained to progressively improve accuracy. Each version introduced one or more targeted changes based on the previous run's results.
+
+| Version | Classes | Img/class (train) | Resolution | FT epochs | LR schedule | Val Acc |
+|---------|---------|--------------------|------------|-----------|-------------|---------|
+| v1 — initial | 30 | 50 | 224×224 | 5 | Fixed | 83% |
+| v2 — more data | 50 | 100 | 224×224 | 5 | Fixed | 80% |
+| **v3 — current** | **50** | **100** | **300×300** | **10** | **Cosine** | **86%** |
+
+**v1 → v2**: scaling from 30 to 50 classes with double the images per class dropped accuracy from 83% to 80% — expected, as the task became harder (more species, more visual ambiguity). However, the model became significantly more useful in practice.
+
+**v2 → v3**: three targeted improvements recovered and exceeded the original accuracy:
+1. **300×300 input** — EfficientNet-B3's native resolution, providing more spatial detail for fine-grained texture discrimination.
+2. **Cosine annealing LR scheduler** — prevents the optimizer from overshooting the optimum in later epochs.
+3. **10 fine-tuning epochs** (up from 5) — the model was still improving at epoch 5; extending training captured the remaining gains.
+
+## Training (v3 — current)
 
 ### Two-phase transfer learning
 
-| Phase | Epochs | Layers trained | Optimizer | LR |
-|-------|--------|---------------|-----------|-----|
-| 1 - Head only | 5 | Classification head only | Adam | 1e-3 |
-| 2 - Fine-tuning | 5 | Last 3 backbone blocks + head | Adam | 1e-4 |
+| Phase | Epochs | Layers trained | Optimizer | LR schedule |
+|-------|--------|---------------|-----------|-------------|
+| 1 - Head only | 5 | Classification head only | Adam, lr=1e-3 | Cosine (1e-3 → 0) |
+| 2 - Fine-tuning | 10 | Last 3 backbone blocks + head | Adam, lr=1e-4 | Cosine (1e-4 → 0) |
 
 - **Loss function**: Cross-Entropy
 - **Batch size**: 32
-- **Hardware**: Kaggle T4 GPU (~15 min total)
+- **Hardware**: Kaggle T4 GPU (~25 min total)
 
 ### Classification head
 
 ```
 EfficientNet-B3 backbone (frozen / partially unfrozen)
     └── Dropout(p=0.3)
-    └── Linear(1536 → 30)  [activation: Softmax at inference]
+    └── Linear(1536 → 50)  [activation: Softmax at inference]
 ```
 
-### Hyperparameters
-
-| Parameter | Phase 1 (head only) | Phase 2 (fine-tuning) |
-|-----------|--------------------|-----------------------|
-| **Optimizer** | Adam | Adam |
-| **Learning rate** | 1e-3 | 1e-4 |
-| **Loss function** | CrossEntropyLoss | CrossEntropyLoss |
-| **Performance metric** | Accuracy | Accuracy |
-| **Epochs** | 5 | 5 |
-| **Batch size** | 32 | 32 |
-| **Validation** | val set (600 images) | val set (600 images) |
-| **Dropout** | 0.3 | 0.3 |
-| **Layers trained** | Head only | Last 3 backbone blocks + head |
-
-## Performance
+## Performance (v3)
 
 ### Per-class highlights (validation set, 30 samples/class)
 
 | Species | F1 |
 |---------|----|
-| Rhytisma acerinum | 0.97 |
-| Mycena leaiana | 0.95 |
+| Xanthoria parietina | 0.94 |
 | Hericium coralloides | 0.95 |
-| Evernia prunastri | 0.62 |
-| Daedaleopsis confragosa | 0.49 |
+| Rhytisma acerinum | 0.97 |
+| Trametes gibbosa | 0.72 |
+| Daedaleopsis confragosa | improved from v2 |
 
 ### Known confusions
 
-- **Daedaleopsis confragosa** (F1 0.49): worst-performing class — visually similar to other bracket fungi (*Trametes*, *Fomitopsis*) with overlapping colour and pore patterns.
+- **Daedaleopsis confragosa**: visually similar to other bracket fungi (*Trametes*, *Fomitopsis*) with overlapping colour and pore patterns — the most challenging class across all versions.
 - **Parmelia sulcata ↔ Xanthoria parietina**: both foliose lichens with similar grey-green colouration.
-- **Fomes fomentarius** (F1 0.66): hoof-shaped bracket fungi often confused with *Fomitopsis* species.
+- **Trametes gibbosa** (F1 0.72): bracket fungus with variable colouration, confused with *Trametes versicolor*.
 
 ## Intended Use
 
