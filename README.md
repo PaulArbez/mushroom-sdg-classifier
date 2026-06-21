@@ -100,7 +100,9 @@ mushroom-sdg-classifier/
 │   └── train.py                             # CLI training script (local use)
 ├── docs/
 │   ├── DATA_CARD.md
-│   └── MODEL_CARD.md
+│   ├── MODEL_CARD.md
+│   └── DEPLOYMENT.md
+├── app.py                                   # FastAPI inference app
 ├── requirements.txt
 └── README.md
 ```
@@ -139,3 +141,4 @@ Reference paper: *Fungi Recognition: A Practical Use Case* - Sulc & Matas, 2019.
 
 - [Data Card](docs/DATA_CARD.md) - dataset provenance, splits, preprocessing, biases
 - [Model Card](docs/MODEL_CARD.md) - architecture, training, performance, safety
+- [Deployment Guide](docs/DEPLOYMENT.md) - Azure VM + FastAPI deployment steps
